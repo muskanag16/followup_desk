@@ -1,0 +1,24 @@
+# Render Blueprint: one web service that serves the dashboard, REST API and MCP endpoint.
+# The database lives on Neon (or any Postgres); paste its URL as DATABASE_URL when prompted.
+services:
+  - type: web
+    name: followup-desk
+    runtime: node
+    plan: free
+    region: singapore
+    # Migrations run during the build because pre-deploy commands aren't available on the free plan.
+    # The seed only inserts sample data into an empty database, so it's safe on every deploy.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:deploy && npm run db:seed
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: MCP_ACCESS_KEY
+        sync: false
